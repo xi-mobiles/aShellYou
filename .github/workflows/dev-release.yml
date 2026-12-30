@@ -1,0 +1,107 @@
+name: Dev release
+
+# Rolling dev prerelease for the fork build: every push to
+# feat/custom-provider rebuilds the signed GitHub-flavor release APK and
+# republishes it under the fixed "dev" tag as aShellYou-dev.apk with its
+# sha256 and an update.json (Obtainium-ready). Versioned prereleases are cut
+# separately by tagging v*-alpha* (pre_release_push.yml).
+on:
+  push:
+    branches: ["feat/custom-provider"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dev-release
+  cancel-in-progress: false
+
+jobs:
+  dev-release:
+    name: dev-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Grant execute permission to Gradle
+        run: chmod +x ./gradlew
+
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 --decode > keystore.jks
+
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleGithubRelease
+
+      - name: Stage dev assets
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/github/release -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          mkdir -p dist
+          cp "$APK" dist/aShellYou-dev.apk
+          cd dist
+          sha256sum aShellYou-dev.apk > aShellYou-dev.apk.sha256
+          VERSION_NAME="$(grep -oP 'versionName = "\K[^"]+' ../app/build.gradle.kts | head -n 1)"
+          VERSION_CODE="$(grep -oP 'versionCode = \K[0-9]+' ../app/build.gradle.kts | head -n 1)"
+          SHA256="$(cut -d' ' -f1 aShellYou-dev.apk.sha256)"
+          cat > update.json <<EOF
+          {
+            "versionName": "$VERSION_NAME",
+            "versionCode": $VERSION_CODE,
+            "apk": "https://github.com/${{ github.repository }}/releases/download/dev/aShellYou-dev.apk",
+            "sha256": "$SHA256",
+            "commit": "${{ github.sha }}"
+          }
+          EOF
+          cat update.json
+          cat aShellYou-dev.apk.sha256
+
+      - name: Publish rolling dev prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          NOTES="Rolling dev build of the fork (feat/custom-provider @ ${{ github.sha }}).
+
+          Custom OpenAI-compatible AI provider: Settings > Cloud models > Custom (OpenAI-compatible) — save base URL + model first, then the API key.
+
+          Installs beside upstream aShell You (applicationId in.hridayan.ashell.custom)."
+          git tag -f dev "${{ github.sha }}"
+          git push -f origin dev
+          if gh release view dev >/dev/null 2>&1; then
+            gh release upload dev dist/aShellYou-dev.apk dist/aShellYou-dev.apk.sha256 dist/update.json --clobber
+            gh release edit dev --notes "$NOTES" --prerelease
+          else
+            gh release create dev dist/aShellYou-dev.apk dist/aShellYou-dev.apk.sha256 dist/update.json \
+              --title "aShell You dev (custom provider)" \
+              --notes "$NOTES" \
+              --prerelease \
+              --target "${{ github.sha }}"
+          fi

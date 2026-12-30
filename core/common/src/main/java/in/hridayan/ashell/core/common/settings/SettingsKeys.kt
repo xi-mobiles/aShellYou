@@ -99,7 +99,8 @@ sealed class SettingsKeys<out T>(
         SettingsKeys<Boolean>("AutoDarkModeOnBatterySaver", false)
 
     data object AutoScaleUi : SettingsKeys<Boolean>("AUTO_SCALE_UI", false)
-    data object AutoUpdate : SettingsKeys<Boolean>("AUTO_UPDATE", false)
+    // Fork build: check for updates on open by default (notify only, user installs).
+    data object AutoUpdate : SettingsKeys<Boolean>("AUTO_UPDATE", true)
     data object ClearOutputConfirmation : SettingsKeys<Boolean>("CLEAR_OUTPUT_CONFIRMATION", true)
     data object DefaultLaunchIsLocalAdb :
         SettingsKeys<Boolean>("DEFAULT_LAUNCH_IS_LOCAL_ADB", false)
@@ -166,7 +167,8 @@ sealed class SettingsKeys<out T>(
     data object BookmarkSortType : SettingsKeys<Int>("BOOKMARK_SORT_TYPE", SortType.AZ)
     data object CommandSortType : SettingsKeys<Int>("COMMAND_SORT_TYPE", SortType.AZ)
     data object FontFamily : SettingsKeys<Int>("FONT_FAMILY", 0)
-    data object GithubReleaseType : SettingsKeys<Int>("GITHUB_RELEASE_TYPE", 1)
+    // Fork build ships prereleases only, so the prerelease channel (2) is the default.
+    data object GithubReleaseType : SettingsKeys<Int>("GITHUB_RELEASE_TYPE", 2)
     data object LocalAdbWorkingMode :
         SettingsKeys<Int>(
             "LOCAL_ADB_WORKING_MODE",

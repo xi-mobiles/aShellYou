@@ -59,7 +59,11 @@ object AiModelConstants {
             ModelTier.LITE -> groqLiteModels
         }
 
+        // OpenRouter models come from its live catalog; the custom provider's single model is
+        // whatever the user typed in settings, so neither has a static seed chain here.
         LlmProvider.OpenRouter -> emptyList()
+
+        LlmProvider.Custom -> emptyList()
     }
 
     fun staticChain(

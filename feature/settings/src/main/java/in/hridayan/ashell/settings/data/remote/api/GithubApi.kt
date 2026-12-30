@@ -7,10 +7,14 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import javax.inject.Inject
 
+private const val DEV_RELEASE_TAG = "dev"
+
 class GithubApi @Inject constructor(
     private val client: HttpClient
 ) {
-    private val baseRepoUrl = "https://api.github.com/repos/DP-Hridayan/aShellYou"
+    // Fork build: updates come from the fork's own releases, never upstream's differently
+    // signed APKs.
+    private val baseRepoUrl = "https://api.github.com/repos/skynight137/aShellYou"
 
     private val releasesUrl = "$baseRepoUrl/releases"
 
@@ -19,7 +23,9 @@ class GithubApi @Inject constructor(
     suspend fun fetchLatestRelease(includePrerelease: Boolean): GithubReleaseDto {
         return if (includePrerelease) {
             val allReleases: List<GithubReleaseDto> = client.get(releasesUrl).body()
-            allReleases.first()
+            // The rolling "dev" prerelease is recreated on every dev build and carries no
+            // comparable version; versioned prereleases are what update checks compare.
+            allReleases.first { it.tagName != DEV_RELEASE_TAG }
         } else {
             client.get(latestReleaseUrl).body()
         }

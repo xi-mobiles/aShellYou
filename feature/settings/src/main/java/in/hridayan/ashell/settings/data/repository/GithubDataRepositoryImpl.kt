@@ -26,7 +26,7 @@ class GithubDataRepositoryImpl @Inject constructor(
     private val api: GithubApi,
     private val dao: GithubRepoStatsDao,
 ) : GithubDataRepository {
-    private val repoKey = "DP-Hridayan/aShellYou"
+    private val repoKey = "skynight137/aShellYou"
 
     override suspend fun fetchLatestRelease(
         includePrerelease: Boolean,

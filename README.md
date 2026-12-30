@@ -4,6 +4,19 @@
 
 > **aShell You** is a fully-featured Android shell utility app with **Material Design 3 UI**, letting you run **ADB**, **root** and **shell** commands on your device or others via OTG/wireless, packed in a beautiful and smart interface
 
+## Fork build (skynight137)
+
+`master` mirrors [upstream](https://github.com/DP-Hridayan/aShellYou); the fork build lives on
+`feat/custom-provider` and adds a **Custom (OpenAI-compatible)** AI provider next to Gemini,
+Groq and OpenRouter: any base URL + API key + model (Settings → Cloud models → Custom — save
+the endpoint first, then the key so it can be verified against it). Plain-HTTP endpoints are
+allowed only on `*.ts.net` and localhost, where the network is the encryption layer.
+
+The fork APK uses applicationId `in.hridayan.ashell.custom`, so it installs beside upstream.
+Rolling dev prerelease (Obtainium-ready, with `update.json` + sha256):
+[releases/tag/dev](https://github.com/skynight137/aShellYou/releases/tag/dev) ·
+asset `aShellYou-dev.apk`. In-app update checks point at this fork's releases.
+
 <p align="center">
   <a href="https://ashellyou.com"><b>Official Website</b></a> ·
   <a href="https://github.com/DP-Hridayan/aShellYou/wiki"><b>Wiki</b></a> ·

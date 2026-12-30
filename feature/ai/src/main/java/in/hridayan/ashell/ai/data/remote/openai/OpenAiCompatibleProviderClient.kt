@@ -135,10 +135,12 @@ internal class OpenAiCompatibleProviderClient(
         onEvent: suspend (LlmStreamEvent) -> Unit,
     ) {
         try {
-            httpClient.preparePost(config.chatCompletionsUrl) {
+            httpClient.preparePost(endpointUrl()) {
                 timeout {
-                    socketTimeoutMillis = STREAM_SOCKET_TIMEOUT_MS
-                    requestTimeoutMillis = STREAM_REQUEST_TIMEOUT_MS
+                    socketTimeoutMillis =
+                        maxOf(STREAM_SOCKET_TIMEOUT_MS, config.socketTimeoutMillis ?: 0L)
+                    requestTimeoutMillis =
+                        maxOf(STREAM_REQUEST_TIMEOUT_MS, config.requestTimeoutMillis ?: 0L)
                 }
                 applyCommonHeaders(apiKey)
                 setBody(request)
@@ -172,8 +174,15 @@ internal class OpenAiCompatibleProviderClient(
             thinkingLevel = thinkingLevel,
         )
 
+        val url = endpointUrl()
         val response: HttpResponse = try {
-            httpClient.post(config.chatCompletionsUrl) {
+            httpClient.post(url) {
+                if (config.socketTimeoutMillis != null || config.requestTimeoutMillis != null) {
+                    timeout {
+                        config.socketTimeoutMillis?.let { socketTimeoutMillis = it }
+                        config.requestTimeoutMillis?.let { requestTimeoutMillis = it }
+                    }
+                }
                 applyCommonHeaders(apiKey)
                 setBody(request)
             }
@@ -195,6 +204,13 @@ internal class OpenAiCompatibleProviderClient(
 
         return toLlmMessage(body.choices.firstOrNull()?.message)
     }
+
+    /**
+     * Built-in providers always resolve; the custom provider resolves only after the user saved a
+     * base URL, and failing as not-configured points them at settings instead of a network error.
+     */
+    private fun endpointUrl(): String =
+        config.chatCompletionsUrl() ?: throw CloudNetworkException.ProviderNotConfigured(provider)
 
     private fun toLlmMessage(message: OpenAiMessage?): LlmMessage = LlmMessage(
         role = ROLE_MODEL,

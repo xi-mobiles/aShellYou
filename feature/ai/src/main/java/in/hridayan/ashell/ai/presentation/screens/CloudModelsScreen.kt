@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import `in`.hridayan.ashell.ai.presentation.components.card.ApiKeyCard
+import `in`.hridayan.ashell.ai.presentation.components.card.CustomProviderFields
 import `in`.hridayan.ashell.ai.presentation.viewmodel.CloudModelsViewModel
 import `in`.hridayan.ashell.ai.presentation.viewmodel.VerificationState
 import `in`.hridayan.ashell.core.common.LocalDialogManager
@@ -44,6 +45,7 @@ fun CloudModelsScreen(
     val settings = LocalSettings.current
 
     val verificationStates by viewModel.verificationStates.collectAsState()
+    val customProviderConfig by viewModel.customProviderConfig.collectAsState()
     val activeProvider by activeProviderViewModel.activeProvider.collectAsState()
 
     val hapticsEnabled = settings[SettingsKeys.HapticsAndVibration]
@@ -107,6 +109,14 @@ fun CloudModelsScreen(
                             onSaveApiKey = { key -> viewModel.saveApiKey(provider, key) },
                             onDeleteApiKey = { viewModel.deleteApiKey(provider) },
                             onVerifyApiKey = { viewModel.verifyKey(provider) },
+                            extraContent = {
+                                if (provider == LlmProvider.Custom) {
+                                    CustomProviderFields(
+                                        config = customProviderConfig,
+                                        onSave = viewModel::saveCustomProviderConfig,
+                                    )
+                                }
+                            },
                         )
                     }
                 }

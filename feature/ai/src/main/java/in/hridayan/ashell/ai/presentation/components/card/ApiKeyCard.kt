@@ -68,7 +68,9 @@ import `in`.hridayan.ashell.core.resources.R
  * One provider's API key controls: entry, verification, removal and a link to obtain a key.
  *
  * Every provider gets the same affordances, so adding a provider needs no change here beyond its
- * help content.
+ * help content. [extraContent] sits above the key controls for providers that need more than a
+ * key (the custom provider's base URL and model); providers without key help simply lose the
+ * "Get API key" toggle.
  */
 @Composable
 fun ApiKeyCard(
@@ -79,6 +81,7 @@ fun ApiKeyCard(
     onSaveApiKey: (String) -> Unit,
     onDeleteApiKey: () -> Unit,
     onVerifyApiKey: () -> Unit,
+    extraContent: @Composable ColumnScope.() -> Unit = {},
 ) {
     var isExpanded by rememberSaveable(provider.id) { mutableStateOf(false) }
     val help = apiKeyHelpFor(provider)
@@ -91,11 +94,14 @@ fun ApiKeyCard(
         ) {
             ApiKeyHeader(
                 title = provider.displayName,
+                showHelpToggle = help != null,
                 isExpanded = isExpanded,
                 onToggleExpand = { isExpanded = !isExpanded }
             )
 
             Spacer(Modifier.height(10.dp))
+
+            extraContent()
 
             if (hasKey) {
                 SavedKeySection(
@@ -111,7 +117,7 @@ fun ApiKeyCard(
                 )
             }
 
-            if (isExpanded) ApiKeyHelpSection(help = help)
+            if (isExpanded && help != null) ApiKeyHelpSection(help = help)
         }
     }
 }
@@ -119,6 +125,7 @@ fun ApiKeyCard(
 @Composable
 private fun ApiKeyHeader(
     title: String,
+    showHelpToggle: Boolean,
     isExpanded: Boolean,
     onToggleExpand: () -> Unit
 ) {
@@ -134,19 +141,21 @@ private fun ApiKeyHeader(
             fontWeight = FontWeight.SemiBold
         )
 
-        TextButton(
-            onClick = withHaptic { onToggleExpand() },
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-        ) {
-            Text(text = stringResource(R.string.get_api_key))
+        if (showHelpToggle) {
+            TextButton(
+                onClick = withHaptic { onToggleExpand() },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Text(text = stringResource(R.string.get_api_key))
 
-            Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(4.dp))
 
-            Icon(
-                imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
+                Icon(
+                    imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }

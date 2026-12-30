@@ -1,0 +1,53 @@
+name: CI
+
+# Fork CI: unit tests plus a debug build of the GitHub flavor (the flavor that
+# carries the AI features). Runs on the feat branch, on master, and on PRs
+# into either — Dependabot PRs target feat/custom-provider, so this is the
+# check their auto-merge gate waits for.
+on:
+  push:
+    branches: ["master", "feat/custom-provider"]
+  pull_request:
+    branches: ["master", "feat/custom-provider"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Grant execute permission to Gradle
+        run: chmod +x ./gradlew
+
+      - name: Unit tests
+        run: ./gradlew testGithubDebugUnitTest
+
+      - name: Build debug APK
+        run: ./gradlew assembleGithubDebug

@@ -27,11 +27,13 @@ android {
     val flavorFDroid = "fdroid"
 
     defaultConfig {
-        applicationId = "in.hridayan.ashell"
+        // Fork build: distinct applicationId so it installs beside upstream aShell You instead
+        // of colliding with its signing key.
+        applicationId = "in.hridayan.ashell.custom"
         minSdk = 28
         targetSdk = 37
-        versionCode = 66
-        versionName = "v8.2.0-alpha03"
+        versionCode = 67
+        versionName = "v8.2.0-alpha04"
 
         buildConfigField("String", "DIST_FLAVOR_GITHUB", "\"$flavorGitHub\"")
         buildConfigField("String", "DIST_FLAVOR_FDROID", "\"$flavorFDroid\"")
@@ -45,6 +47,8 @@ android {
 
     signingConfigs {
         create("release") {
+            // Fork signing keystore is PKCS12.
+            storeType = "PKCS12"
             val keystoreProperties = Properties()
             val keystorePropertiesFile = rootProject.file("keystore.properties")
             val isCI = System.getenv("CI")?.toBoolean() == true

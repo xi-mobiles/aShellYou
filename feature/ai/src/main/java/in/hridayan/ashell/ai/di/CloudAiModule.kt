@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import `in`.hridayan.ashell.ai.data.local.CustomProviderStore
 import `in`.hridayan.ashell.ai.data.remote.GeminiProviderClient
 import `in`.hridayan.ashell.ai.data.remote.catalog.LlmModelCatalogImpl
 import `in`.hridayan.ashell.ai.data.remote.openai.OpenAiCompatibleConfig
@@ -75,6 +76,7 @@ object CloudAiModule {
     fun provideLlmProviderClientMap(
         gemini: GeminiProviderClient,
         httpClient: HttpClient,
+        customProviderStore: CustomProviderStore,
     ): Map<LlmProvider, @JvmSuppressWildcards LlmProviderClient> =
         mapOf<LlmProvider, LlmProviderClient>(
             LlmProvider.Gemini to gemini,
@@ -85,6 +87,10 @@ object CloudAiModule {
             LlmProvider.OpenRouter to OpenAiCompatibleProviderClient(
                 httpClient,
                 OpenAiCompatibleConfig.OpenRouter
+            ),
+            LlmProvider.Custom to OpenAiCompatibleProviderClient(
+                httpClient,
+                OpenAiCompatibleConfig.custom(customProviderStore)
             ),
         )
 

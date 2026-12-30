@@ -10,7 +10,7 @@
         <intent
             android:action="in.hridayan.ashell.ACTION_OPEN_LOGCAT"
             android:targetClass="in.hridayan.ashell.activities.MainActivity"
-            android:targetPackage="in.hridayan.ashell" />
+            android:targetPackage="in.hridayan.ashell.custom" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
 

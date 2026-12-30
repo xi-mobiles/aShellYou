@@ -19,8 +19,15 @@ sealed class LlmProvider(val id: String, val displayName: String) {
 
     data object OpenRouter : LlmProvider("openrouter", "OpenRouter")
 
+    /**
+     * Any user-configured OpenAI-compatible endpoint (base URL, API key and model are entered in
+     * Cloud models settings). Kept last in [all] so it never wins provider adoption over a
+     * built-in provider that already holds a key.
+     */
+    data object Custom : LlmProvider("custom", "Custom (OpenAI-compatible)")
+
     companion object {
-        val all: List<LlmProvider> by lazy { listOf(Gemini, Groq, OpenRouter) }
+        val all: List<LlmProvider> by lazy { listOf(Gemini, Groq, OpenRouter, Custom) }
 
         fun fromId(id: String): LlmProvider? = all.firstOrNull { it.id == id }
     }

@@ -338,6 +338,12 @@
     <string name="crowdin_contribution_msg" comment="Description card in About screen linking to Crowdin translation portal">Visit our crowdin translation platform to contribute</string>
     <string name="current_version" comment="About screen card label showing installed application version number">Current version</string>
     <string name="custom" comment="Dropdown entry that lets the user type a value instead of picking a preset">Custom…</string>
+    <string name="custom_provider_base_url" comment="Field label for the custom OpenAI-compatible provider base URL">Base URL</string>
+    <string name="custom_provider_base_url_hint" comment="Placeholder example for the custom provider base URL field">https://example.com/v1</string>
+    <string name="custom_provider_hint" comment="Instructions above the custom provider endpoint fields">Save the endpoint first, then save the API key so it can be verified against it.</string>
+    <string name="custom_provider_model" comment="Field label for the custom OpenAI-compatible provider model name">Model</string>
+    <string name="custom_provider_model_hint" comment="Placeholder example for the custom provider model field">model-name</string>
+    <string name="custom_provider_save_endpoint" comment="Button label to save the custom provider base URL and model">Save endpoint</string>
     <string name="custom_partition_hint" comment="Placeholder text for entering a custom partition name in fastboot">e.g. product, odm, boot_a</string>
     <string name="custom_partition_invalid_format" comment="Error message when custom partition name contains invalid characters">Only letters, numbers, hyphens, and underscores are allowed</string>
     <string name="custom_partition_name" comment="Field label for custom partition input in fastboot flash sheet">Custom partition name</string>

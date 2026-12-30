@@ -24,8 +24,12 @@ data class ApiKeyHelp(
     @param:StringRes val remainingStepRes: List<Int>,
 )
 
+/**
+ * Null for the custom provider: its key comes from wherever the user runs their endpoint, so
+ * there is no console to walk them to.
+ */
 @Composable
-fun apiKeyHelpFor(provider: LlmProvider): ApiKeyHelp = remember(provider.id) {
+fun apiKeyHelpFor(provider: LlmProvider): ApiKeyHelp? = remember(provider.id) {
     when (provider) {
         LlmProvider.Gemini -> ApiKeyHelp(
             url = UrlConst.URL_GOOGLE_GEMINI_API_KEY,
@@ -59,5 +63,7 @@ fun apiKeyHelpFor(provider: LlmProvider): ApiKeyHelp = remember(provider.id) {
                 R.string.openrouter_api_key_step_4,
             ),
         )
+
+        LlmProvider.Custom -> null
     }
 }

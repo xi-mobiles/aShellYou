@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Fork: master stays an upstream mirror, so Dependabot PRs target the feat
+  # branch where the fork build lives. This file must also exist on master
+  # (the default branch) or Dependabot never reads it.
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "feat/custom-provider"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    # Default limit (5) silently blocks updates once historical PRs count
+    # against it; raise so new updates can open.
+    open-pull-requests-limit: 20
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "feat/custom-provider"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 20

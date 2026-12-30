@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import `in`.hridayan.ashell.ai.data.local.CustomProviderConfig
+import `in`.hridayan.ashell.ai.data.local.CustomProviderStore
 import `in`.hridayan.ashell.ai.presentation.util.toUserMessage
 import `in`.hridayan.ashell.core.common.domain.model.CloudNetworkException
 import `in`.hridayan.ashell.core.common.domain.provider.LlmProvider
@@ -33,8 +35,15 @@ class CloudModelsViewModel @Inject constructor(
     private val saveApiKeyUseCase: SaveApiKeyUseCase,
     private val deleteApiKeyUseCase: DeleteApiKeyUseCase,
     private val verifyApiKeyUseCase: VerifyApiKeyUseCase,
+    private val customProviderStore: CustomProviderStore,
     @param:ApplicationContext private val appContext: Context
 ) : ViewModel() {
+
+    val customProviderConfig: StateFlow<CustomProviderConfig> = customProviderStore.config
+
+    fun saveCustomProviderConfig(baseUrl: String, model: String) {
+        customProviderStore.save(baseUrl, model)
+    }
 
     /**
      * Verification outcomes keyed by provider id.
