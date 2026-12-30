@@ -23,7 +23,7 @@ import `in`.hridayan.ashell.core.common.domain.usecase.ai.AnalyzeCommandWithClou
 import `in`.hridayan.ashell.core.common.domain.usecase.ai.GetActiveLlmProviderUseCase
 import `in`.hridayan.ashell.core.common.domain.usecase.ai.ModelFallbackExecutor
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
@@ -40,7 +40,10 @@ object CloudAiModule {
 
     @Provides
     @Singleton
-    fun provideHttpClient(): HttpClient = HttpClient(CIO) {
+    // OkHttp, not CIO: the network security config's domain rules (cleartext only for
+    // *.ts.net/localhost, for the custom provider) require a hostname-aware trust manager,
+    // which CIO does not use — every HTTPS call then dies with CertificateException.
+    fun provideHttpClient(): HttpClient = HttpClient(OkHttp) {
         install(ContentNegotiation) {
             json(
                 Json {

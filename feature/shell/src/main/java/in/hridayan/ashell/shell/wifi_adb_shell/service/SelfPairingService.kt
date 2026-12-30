@@ -55,6 +55,8 @@ class SelfPairingService : Service() {
 
     companion object {
         private const val TAG = "SelfPairingService"
+        private const val CONNECT_WAIT_ATTEMPTS = 15
+        private const val CONNECT_WAIT_INTERVAL_SECONDS = 2L
 
         fun start(context: Context) {
             val intent = Intent(context, SelfPairingService::class.java)
@@ -247,21 +249,7 @@ class SelfPairingService : Service() {
                         connectAndSave(ip, connectPort)
                     } else {
                         Log.d(TAG, "Waiting for connect service discovery...")
-                        executor?.schedule({
-                            if (!isConnected) {
-                                val port = discoveryHandler.discoveredConnectPort
-                                if (port != null) {
-                                    Log.d(TAG, "Connect port discovered during wait: $port")
-                                    connectAndSave(ip, port)
-                                } else {
-                                    Log.d(
-                                        TAG,
-                                        "Connect service not found via mDNS, trying direct connect..."
-                                    )
-                                    tryDirectConnect(ip)
-                                }
-                            }
-                        }, 3, TimeUnit.SECONDS)
+                        waitForConnectPort(ip, attempt = 1)
                     }
                 }
 
@@ -280,6 +268,31 @@ class SelfPairingService : Service() {
                 }
             }
         )
+    }
+
+    /**
+     * Polls for the connect service after pairing. mDNS resolve of the connect service can lag
+     * (NsdManager resolves one service at a time and retries), so a single short wait used to
+     * fall through to guessed ports that are almost never the wireless-debugging port.
+     */
+    private fun waitForConnectPort(ip: String, attempt: Int) {
+        executor?.schedule({
+            if (isConnected) return@schedule
+            val port = discoveryHandler.discoveredConnectPort
+            when {
+                port != null -> {
+                    Log.d(TAG, "Connect port discovered during wait: $port")
+                    connectAndSave(ip, port)
+                }
+
+                attempt < CONNECT_WAIT_ATTEMPTS -> waitForConnectPort(ip, attempt + 1)
+
+                else -> {
+                    Log.d(TAG, "Connect service not found via mDNS, trying direct connect...")
+                    tryDirectConnect(ip)
+                }
+            }
+        }, CONNECT_WAIT_INTERVAL_SECONDS, TimeUnit.SECONDS)
     }
 
     private fun connectAndSave(ip: String, port: Int) {
@@ -326,6 +339,13 @@ class SelfPairingService : Service() {
         }
 
         Log.e(TAG, "All direct connect attempts failed")
+        // Reset the UI state too, or the screen stays on "pairing in progress" forever even
+        // though this service has given up.
+        isProcessing = false
+        mainScope.launch {
+            WifiAdbConnection.updateState(WifiAdbState.Idle)
+            WifiAdbConnection.tryEmitEvent(WifiAdbEvent.PairingFailed("Connection failed"))
+        }
         notificationHelper.showFailureNotification(getString(R.string.self_pair_connection_failed))
         stopSelfDelayed()
     }

@@ -25,6 +25,8 @@ class AdbMdnsDiscovery(
     companion object {
         private const val TAG = "AdbMdnsDiscovery"
         private const val RE_RESOLVE_WINDOW_MS = 180_000L
+        private const val RESOLVE_RETRY_DELAY_MS = 1_500L
+        private const val RESOLVE_MAX_ATTEMPTS = 20
         const val TLS_CONNECT = "_adb-tls-connect._tcp"
         const val TLS_PAIRING = "_adb-tls-pairing._tcp"
     }
@@ -163,18 +165,41 @@ class AdbMdnsDiscovery(
     private fun resolveLegacyService(serviceKey: String, info: NsdServiceInfo, serviceType: String) {
         if (!resolvedServices.contains(serviceKey)) {
             resolvedServices.add(serviceKey)
-            nsdManager.resolveService(info, ResolveListener(serviceType))
+            nsdManager.resolveService(info, ResolveListener(serviceKey, info, serviceType, 1))
             handler.removeCallbacks(stopResolvingRunnable)
             handler.postDelayed(stopResolvingRunnable, RE_RESOLVE_WINDOW_MS)
         } else if (!stopResolving) {
-            nsdManager.resolveService(info, ResolveListener(serviceType))
+            nsdManager.resolveService(info, ResolveListener(serviceKey, info, serviceType, 1))
         }
     }
 
-    private inner class ResolveListener(private val serviceType: String) :
-        NsdManager.ResolveListener {
+    private inner class ResolveListener(
+        private val serviceKey: String,
+        private val info: NsdServiceInfo,
+        private val serviceType: String,
+        private val attempt: Int,
+    ) : NsdManager.ResolveListener {
         override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
-            Log.w(TAG, "Resolve failed for ${serviceInfo.serviceName}: errorCode $errorCode")
+            Log.w(
+                TAG,
+                "Resolve failed for ${serviceInfo.serviceName}: errorCode $errorCode " +
+                    "(attempt $attempt/$RESOLVE_MAX_ATTEMPTS)"
+            )
+            // NsdManager allows only one resolve at a time: when the pairing and connect
+            // services are found together, one of them fails with FAILURE_ALREADY_ACTIVE (3)
+            // and onServiceFound never fires again for it, so without a retry that service —
+            // usually the connect service pairing waits for — is lost for the whole session.
+            if (running.get() && attempt < RESOLVE_MAX_ATTEMPTS) {
+                handler.postDelayed({
+                    if (running.get()) {
+                        @Suppress("DEPRECATION")
+                        nsdManager.resolveService(
+                            info,
+                            ResolveListener(serviceKey, info, serviceType, attempt + 1)
+                        )
+                    }
+                }, RESOLVE_RETRY_DELAY_MS)
+            }
         }
 
         override fun onServiceResolved(resolvedService: NsdServiceInfo) {

@@ -10,7 +10,7 @@ import `in`.hridayan.ashell.settings.data.repository.DownloadRepositoryImpl
 import `in`.hridayan.ashell.settings.di.qualifiers.ApiHttpClient
 import `in`.hridayan.ashell.settings.domain.repository.DownloadRepository
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -24,7 +24,9 @@ object SettingsNetworkModule {
     @Singleton
     @ApiHttpClient
     fun provideApiHttpClient(): HttpClient {
-        return HttpClient(CIO) {
+        // OkHttp, not CIO: domain rules in the network security config require a
+        // hostname-aware trust manager; CIO calls fail with CertificateException.
+        return HttpClient(OkHttp) {
             install(ContentNegotiation) {
                 json(Json { ignoreUnknownKeys = true })
             }

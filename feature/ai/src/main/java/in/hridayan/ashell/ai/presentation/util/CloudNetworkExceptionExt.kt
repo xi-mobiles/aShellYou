@@ -28,8 +28,11 @@ fun CloudNetworkException.toUserMessage(context: Context): String = when (this) 
         context.getString(R.string.error_provider_server, code).withDetail(detail)
     }
 
+    // The cause is the only thing that distinguishes a typo'd host from a refused cleartext
+    // request from a real timeout, so it is shown instead of swallowed.
     is CloudNetworkException.NetworkError ->
         context.getString(R.string.error_no_connection)
+            .withDetail(cause?.let { "${it.javaClass.simpleName}: ${it.message}" })
 
     is CloudNetworkException.ParseError ->
         context.getString(R.string.error_unexpected_response)
