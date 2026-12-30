@@ -1,12 +1,6 @@
 name: Update bug & crash report yml
 
 on:
-  push:
-    tags:
-      - 'v*'
-  delete:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:

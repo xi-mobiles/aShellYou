@@ -3,10 +3,6 @@ name: Update GitHub Contributors
 on:
   workflow_dispatch:
 
-  schedule:
-    # Every Sunday at 00:00 UTC
-    - cron: "0 0 * * 0"
-
 permissions:
   contents: write
   pull-requests: write

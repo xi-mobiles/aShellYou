@@ -9,9 +9,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    # Default limit (5) silently blocks updates once historical PRs count
-    # against it; raise so new updates can open.
-    open-pull-requests-limit: 20
+    # Manual-only (Xi): limit 0 stops Dependabot opening version-update PRs.
+    open-pull-requests-limit: 0
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -19,4 +18,4 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-    open-pull-requests-limit: 20
+    open-pull-requests-limit: 0

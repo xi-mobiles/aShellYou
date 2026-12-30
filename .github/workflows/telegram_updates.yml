@@ -1,17 +1,7 @@
 name: Telegram Bot Notify
 
 on:
-  push:
-    branches:
-      - master
-  watch:
-    types: [ started ]
-  issues:
-    types: [ opened, closed ]
-  pull_request:
-    types: [ opened, closed, reopened ]
-  release:
-    types: [ published ]
+  workflow_dispatch:
 
 jobs:
   notify:

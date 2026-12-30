@@ -1,14 +1,6 @@
 name: VirusTotal Release APK Scan
 
 on:
-  push:
-    branches:
-      - master
-    paths-ignore:
-      - '**.md'
-      - '.github/ISSUE_TEMPLATE/**'
-      - 'fastlane/**'
-      - 'graphify-out/**'
   workflow_dispatch:
     inputs:
       force_rescan:

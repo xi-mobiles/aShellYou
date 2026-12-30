@@ -1,11 +1,7 @@
 name: Notify Website
 
 on:
-  workflow_run:
-    workflows:
-      - "Build and Publish Github Release"
-      - "Build and Publish Github Pre-release"
-    types: [completed]
+  workflow_dispatch:
 
 permissions: {}
 
