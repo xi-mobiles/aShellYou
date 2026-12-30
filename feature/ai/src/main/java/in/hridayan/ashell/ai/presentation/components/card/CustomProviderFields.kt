@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +65,7 @@ fun CustomProviderFields(
             ),
             isError = baseUrl.isNotBlank() &&
                 CustomProviderConfig.chatCompletionsUrl(baseUrl) == null,
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -79,7 +80,7 @@ fun CustomProviderFields(
                 keyboardType = KeyboardType.Text,
                 imeAction = ImeAction.Done
             ),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
         )
 
         Spacer(Modifier.height(8.dp))
