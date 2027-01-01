@@ -1,14 +1,14 @@
 package `in`.hridayan.ashell.core.common.constants
 
 object UrlConst {
-    // Fork build: repo/release links for updates point at the fork; wiki and developer links
-    // below stay upstream.
+    // Fork build: repo/release/issue links point at the fork so bug reports for this build
+    // land in xi-mobiles; license, wiki and developer links below stay upstream.
     const val URL_GITHUB_REPO = "https://github.com/xi-mobiles/aShellYou"
     const val URL_GITHUB_RELEASES = "https://github.com/xi-mobiles/aShellYou/releases"
     const val URL_GITHUB_ISSUE_REPORT =
-        "https://github.com/DP-Hridayan/aShellYou/issues/new?template=bug_report.yml"
+        "https://github.com/xi-mobiles/aShellYou/issues/new?template=bug_report.yml"
     const val URL_GITHUB_ISSUE_FEATURE_REQUEST =
-        "https://github.com/DP-Hridayan/aShellYou/issues/new?template=feature_request.yml"
+        "https://github.com/xi-mobiles/aShellYou/issues/new?template=feature_request.yml"
     const val URL_GITHUB_REPO_LICENSE =
         "https://github.com/DP-Hridayan/aShellYou/blob/master/LICENSE.md"
     const val URL_GITHUB_REPO_STARGAZERS =
@@ -16,7 +16,7 @@ object UrlConst {
     const val URL_GITHUB_REPO_FORKS =
         "https://github.com/DP-Hridayan/aShellYou/forks"
     const val URL_GITHUB_REPO_ISSUES =
-        "https://github.com/DP-Hridayan/aShellYou/issues"
+        "https://github.com/xi-mobiles/aShellYou/issues"
     const val URL_WEBSITE = "https://ashellyou.com"
     const val URL_DEV_TELEGRAM = "https://t.me/hridayan"
     const val URL_TELEGRAM_CHANNEL = "https://t.me/ashellyou"
