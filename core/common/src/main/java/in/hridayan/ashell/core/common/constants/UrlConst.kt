@@ -3,8 +3,8 @@ package `in`.hridayan.ashell.core.common.constants
 object UrlConst {
     // Fork build: repo/release links for updates point at the fork; wiki and developer links
     // below stay upstream.
-    const val URL_GITHUB_REPO = "https://github.com/skynight137/aShellYou"
-    const val URL_GITHUB_RELEASES = "https://github.com/skynight137/aShellYou/releases"
+    const val URL_GITHUB_REPO = "https://github.com/xi-mobiles/aShellYou"
+    const val URL_GITHUB_RELEASES = "https://github.com/xi-mobiles/aShellYou/releases"
     const val URL_GITHUB_ISSUE_REPORT =
         "https://github.com/DP-Hridayan/aShellYou/issues/new?template=bug_report.yml"
     const val URL_GITHUB_ISSUE_FEATURE_REQUEST =
