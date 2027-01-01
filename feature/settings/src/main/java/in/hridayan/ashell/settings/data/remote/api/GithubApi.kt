@@ -14,7 +14,7 @@ class GithubApi @Inject constructor(
 ) {
     // Fork build: updates come from the fork's own releases, never upstream's differently
     // signed APKs.
-    private val baseRepoUrl = "https://api.github.com/repos/skynight137/aShellYou"
+    private val baseRepoUrl = "https://api.github.com/repos/xi-mobiles/aShellYou"
 
     private val releasesUrl = "$baseRepoUrl/releases"
 

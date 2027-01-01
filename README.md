@@ -14,7 +14,7 @@ allowed only on `*.ts.net` and localhost, where the network is the encryption la
 
 The fork APK uses applicationId `in.hridayan.ashell.custom`, so it installs beside upstream.
 Rolling dev prerelease (Obtainium-ready, with `update.json` + sha256):
-[releases/tag/dev](https://github.com/skynight137/aShellYou/releases/tag/dev) ·
+[releases/tag/dev](https://github.com/xi-mobiles/aShellYou/releases/tag/dev) ·
 asset `aShellYou-dev.apk`. In-app update checks point at this fork's releases.
 
 <p align="center">
